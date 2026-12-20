@@ -269,10 +269,10 @@ export function drawHero(g, st, cos, t) {
   g.save(); egg(g, hx, hy, G.rx, G.ry); g.clip();
   g.fillStyle = 'rgba(120,110,100,.13)'; g.beginPath(); g.ellipse(hx + 85, hy + 30, 70, 160, 0, 0, 7); g.fill();
   // hair cap with fringe
-  g.fillStyle = HAIR; g.beginPath(); g.moveTo(hx - 140, hy - 200); g.lineTo(hx + 140, hy - 200); g.lineTo(hx + 140, hy - 40);
+  const hc = st.hair || HAIR; g.fillStyle = hc; g.beginPath(); g.moveTo(hx - 140, hy - 200); g.lineTo(hx + 140, hy - 200); g.lineTo(hx + 140, hy - 40);
   const fr = [[110, -60], [85, -88], [60, -66], [35, -95], [10, -70], [-15, -98], [-40, -72], [-65, -96], [-90, -66], [-115, -80], [-140, -40]];
   fr.forEach(([x, y]) => g.lineTo(hx + x, hy + y)); g.closePath(); g.fill();
-  g.strokeStyle = shade(HAIR, .6); g.lineWidth = 3; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(hx + i * 28, hy - 150); g.lineTo(hx + i * 30 + 8, hy - 95); g.stroke(); }
+  g.strokeStyle = shade(hc, .6); g.lineWidth = 3; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(hx + i * 28, hy - 150); g.lineTo(hx + i * 30 + 8, hy - 95); g.stroke(); }
   g.restore();
   egg(g, hx, hy, G.rx, G.ry); g.strokeStyle = INK; g.lineWidth = 8; g.stroke();
   drawFace(g, hx, hy, st, t);

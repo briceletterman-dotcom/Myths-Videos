@@ -60,6 +60,9 @@ def midi(m): return 440 * 2 ** ((m - 69) / 12)
 STY = {
     'greek': dict(bpm=84, prog=[[50, 53, 57], [48, 52, 55], [46, 50, 53], [48, 52, 55]], scale=[62, 64, 65, 67, 69, 71, 72, 74], drum='frame'),
     'egypt': dict(bpm=92, prog=[[52, 56, 59], [53, 57, 60], [52, 56, 59], [50, 53, 57]], scale=[64, 65, 68, 69, 71, 72, 74, 76], drum='darbuka'),
+    'winter': dict(bpm=96, prog=[[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], scale=[72, 74, 76, 77, 79, 81, 83, 84], drum='frame'),
+    'slavic': dict(bpm=90, prog=[[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 56, 59]], scale=[69, 71, 72, 74, 76, 77, 80, 81], drum='frame'),
+    'japan': dict(bpm=80, prog=[[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 57, 59]], scale=[69, 71, 72, 76, 77, 81, 83, 84], drum='frame'),
     'arthur': dict(bpm=88, prog=[[55, 59, 62], [53, 57, 60], [48, 52, 55], [55, 59, 62]], scale=[67, 69, 71, 72, 74, 76, 77, 79], drum='frame'),
 }[style]
 beat = 60 / STY['bpm']; bar = beat * 4
@@ -71,7 +74,7 @@ for b in range(nb):
     place(music, tone(midi(ch[0] - 12), bar + .3, harm=(1, .5, .2), a=.05, r=.5), t0, .12)
     for k in range(8):  # arpeggio plucks
         m = ch[[0, 1, 2, 1, 0, 2, 1, 2][k]] + 12
-        if style == 'egypt' and k % 2: m = STY['scale'][(b + k) % len(STY['scale'])]
+        if style in ('egypt', 'japan') and k % 2: m = STY['scale'][(b + k) % len(STY['scale'])]
         place(music, pluck(midi(m), .9, .6), t0 + k * beat / 2, .22 if k % 2 == 0 else .15)
     for k in range(4):  # drum
         n = int(.25 * SR); tt = np.arange(n) / SR
@@ -130,7 +133,27 @@ def s_squish(d=.35):
     n = int(d * SR); tt = np.arange(n) / SR; ph = np.cumsum(2 * np.pi * (300 - 220 * tt / d) / SR); return lp(np.sin(ph) + .3 * noise(n), 1200) * np.exp(-tt * 9)
 def s_whomp(d=1.5):  # glow swell
     n = int(d * SR); tt = np.arange(n) / SR; return tone(midi(60), d, harm=(1, .5, .3), a=.5, r=.6) * .6 + lp(noise(n), 2000) * np.sin(np.pi * tt / d) * .2
-GEN = dict(whoosh=s_whoosh, sparkle=s_sparkle, waves=s_waves, choir=s_choir, creak=s_creak, rumble=s_rumble, crack=s_crack, thud=s_thud,
+def s_jingle(d=1.2):
+    out = np.zeros(int(d * SR))
+    for k in range(14): place(out, hp(noise(int(.08 * SR)), 5000) * np.exp(-np.arange(int(.08 * SR)) / SR * 40) * .6 + tone(midi(rng.integers(96, 101)), .08, harm=(1, .5), a=.001, r=.07) * .5, k * d / 15 + rng.uniform(0, .02), 1)
+    return out
+def s_chain(d=1.0):
+    out = np.zeros(int(d * SR))
+    for k in range(12): n = int(.04 * SR); place(out, hp(noise(n), 2500) * np.exp(-np.arange(n) / SR * 90) + tone(midi(rng.integers(86, 92)), .04, harm=(1, .7), a=.001, r=.035) * .4, k * d / 13 + rng.uniform(0, .03), 1)
+    return out
+def s_knock(d=.2): return s_thud(.2) * .8 + lp(noise(int(.2 * SR)), 900) * np.exp(-np.arange(int(.2 * SR)) / SR * 40) * .6
+def s_splash(d=1.0):
+    n = int(d * SR); tt = np.arange(n) / SR; return lp(noise(n), 3000) * np.exp(-tt * 4) * (1 - np.exp(-tt * 60)) * 1.2
+def s_bubble(d=1.2):
+    out = np.zeros(int(d * SR))
+    for k in range(10):
+        n = int(.06 * SR); tt = np.arange(n) / SR; f0 = rng.uniform(300, 700); place(out, np.sin(2 * np.pi * (f0 + 2500 * tt) * tt) * np.exp(-tt * 50), k * d / 11, .8)
+    return out
+def s_squeak(d=.3):
+    n = int(d * SR); tt = np.arange(n) / SR; ph = np.cumsum(2 * np.pi * (2200 + 900 * np.sin(np.pi * tt / d)) / SR); return np.sin(ph) * np.sin(np.pi * tt / d) * .5
+def s_poof(d=1.4):
+    n = int(d * SR); tt = np.arange(n) / SR; return lp(noise(n), 1500) * np.exp(-tt * 2.5) * (1 - np.exp(-tt * 30)) * 1.4
+GEN = dict(jingle=s_jingle, chain=s_chain, knock=s_knock, splash=s_splash, bubble=s_bubble, squeak=s_squeak, poof=s_poof, whoosh=s_whoosh, sparkle=s_sparkle, waves=s_waves, choir=s_choir, creak=s_creak, rumble=s_rumble, crack=s_crack, thud=s_thud,
            ding=s_ding, heart=s_heart, shing=s_shing, yawn=s_yawn, growl=s_growl, squish=s_squish, whomp=s_whomp)
 for c in cues.get('sfx', []):
     t0, kind = c[0], c[1]; g = c[2] if len(c) > 2 else 1.0; d = c[3] if len(c) > 3 else None
