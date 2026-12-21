@@ -197,7 +197,8 @@ export function particles(scene, n, o) {
 export class Bill {
   // 2D canvas sprite standing in 3D. draw(g,w,h,t) called when redraw(t) is used.
   constructor(scene, cw, ch, worldH, draw, o = {}) {
-    this.c = canvas(cw, ch); this.g = this.c.getContext('2d'); this.draw = draw; this.cw = cw; this.ch = ch;
+    this.res = o.res ?? (typeof FILM !== 'undefined' && FILM.billRes) ?? 1;
+    this.c = canvas(Math.round(cw * this.res), Math.round(ch * this.res)); this.g = this.c.getContext('2d'); this.draw = draw; this.cw = cw; this.ch = ch;
     this.tex = new THREE.CanvasTexture(this.c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
     const wW = worldH * cw / ch;
     const geo = new THREE.PlaneGeometry(wW, worldH); geo.translate(0, o.center ? 0 : worldH / 2, 0);
@@ -205,8 +206,8 @@ export class Bill {
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.renderOrder = o.order || 0; scene.add(this.mesh);
     this.face = o.face ?? true; if (!o.lazy) this.redraw(0);
   }
-  redraw(t, ...a) { this.g.clearRect(0, 0, this.cw, this.ch); this.draw(this.g, this.cw, this.ch, t, ...a); this.tex.needsUpdate = true; }
-  look(cam) { if (!this.face) return; const p = this.mesh.position; this.mesh.rotation.set(0, Math.atan2(cam.position.x - p.x, cam.position.z - p.z), 0); }
+  redraw(t, ...a) { this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); this.g.setTransform(this.res, 0, 0, this.res, 0, 0); this.draw(this.g, this.cw, this.ch, t, ...a); this.tex.needsUpdate = true; }
+  look(cam) { if (!this.face) return; const p = this.mesh.position; const yaw = Math.atan2(cam.position.x - p.x, cam.position.z - p.z); let pitch = 0; if (FILM.tiltBills) { const dx = cam.position.x - p.x, dz = cam.position.z - p.z, dy = cam.position.y - (p.y + 1.2); pitch = -Math.atan2(dy, Math.hypot(dx, dz)) * .85; } this.mesh.rotation.set(0, 0, 0); this.mesh.rotateY(yaw); this.mesh.rotateX(pitch); }
 }
 
 // ---------- hero ----------
@@ -347,7 +348,14 @@ export async function loadPlates(map) {
   return out;
 }
 // tex: plate texture. cam: [px,py,pz] start camera position, tgt: [tx,ty,tz] look target. d: distance behind target. margin: extra size for camera moves.
+const _blurCache = new Map();
+function blurredTex(tex, px) {
+  const key = tex.uuid + ':' + px; if (_blurCache.has(key)) return _blurCache.get(key);
+  const im = tex.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
+  g.filter = `blur(${px}px)`; g.drawImage(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; _blurCache.set(key, t); return t;
+}
 export function plate(scene, tex, cam, tgt, o = {}) {
+  if (o.blur) tex = blurredTex(tex, o.blur);
   const d = o.d ?? 26, margin = o.margin ?? 1.35, fov = o.fov ?? 50;
   const P = new THREE.Vector3(...cam), T = new THREE.Vector3(...tgt);
   const dir = T.clone().sub(P).normalize(); const dist = P.distanceTo(T) + d;
@@ -366,7 +374,7 @@ export function kf(keys) { // keys: [[t,[px,py,pz],[tx,ty,tz]],...]
     const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
     const u = b[0] > a[0] ? ease(clamp((t - a[0]) / (b[0] - a[0]))) : 0;
     const p = a[1].map((v, k) => lerp(v, b[1][k], u)), q = a[2].map((v, k) => lerp(v, b[2][k], u));
-    const sway = .04; p[0] += Math.sin(t * 1.7) * sway; p[1] += Math.sin(t * 1.3 + 1) * sway;
+    const sway = FILM.sway ?? 0; p[0] += Math.sin(t * 1.7) * sway; p[1] += Math.sin(t * 1.3 + 1) * sway;
     cam.position.set(...p); cam.lookAt(...q);
   };
 }
@@ -409,17 +417,25 @@ export const FILM = { shots: [], end: 30, trans: [] };
 let built = [];
 export function buildFilm(shots, end) {
   FILM.shots = shots; FILM.end = end;
-  built = shots.map((s, i) => { srand(1000 + i * 77); const b = s.build(); b.t0 = s.t0; b.t1 = s.t1; b.idx = i; if (s.motion === false) b.motion = false; b.zoom = s.zoom || (i % 2 ? 'out' : 'in'); return b; });
+  built = shots.map((s, i) => { srand(1000 + i * 77); const b = s.build(); b.t0 = s.t0; b.t1 = s.t1; b.idx = i; if (s.motion === false) b.motion = false; if (s.motionAmt != null) b.motionAmt = s.motionAmt; ['dutch','whipIn','whipOut','whipAmt'].forEach(k => { if (s[k] != null) b[k] = s[k]; }); b.zoom = s.zoom || (i % 2 ? 'out' : 'in'); return b; });
 }
-// Always-moving camera (Bryce, Dec 20): every shot keeps zooming (alternating push-in / pull-out)
-// and slowly rotating, on top of the shot's own camera keys. FILM.motion = false turns it off.
-const _fwd = new THREE.Vector3();
+// Always-moving camera (Bryce, Dec 20): every shot keeps moving on top of its own camera keys:
+// an orbit that swings around the subject, a push that pulls the viewer in (every third shot pulls out
+// for contrast) and a slow rotating roll. FILM.motion = false turns it off; FILM.motionAmt scales it.
+const _fwd = new THREE.Vector3(), _piv = new THREE.Vector3(), _off = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function motion(b, lt) {
   if (FILM.motion === false || b.motion === false) return;
-  const dur = Math.max(.5, b.t1 - b.t0), u = clamp(lt / dur), k = b.idx % 2 ? -1 : 1, amt = FILM.motionAmt ?? 1;
+  const dur = Math.max(.5, b.t1 - b.t0), u = clamp(lt / dur), e = ease(u), amt = (FILM.motionAmt ?? 1) * (b.motionAmt ?? 1);
+  const side = (b.idx % 2 ? -1 : 1);
   b.camera.getWorldDirection(_fwd);
-  b.camera.position.addScaledVector(_fwd, k * (ease(u) - .5) * 1.6 * amt);            // zoom in or out across the shot
-  b.camera.rotateZ((Math.sin(lt * 1.1 + b.idx * 1.7) * .035 + k * (u - .5) * .07) * amt); // slow roll that keeps turning
+  _piv.copy(b.camera.position).addScaledVector(_fwd, 6);
+  _off.copy(b.camera.position).sub(_piv).applyAxisAngle(_up, side * (e - .5) * .16 * amt);
+  b.camera.position.copy(_piv).add(_off); b.camera.lookAt(_piv);
+  b.camera.rotateZ(side * (e - .5) * .05 * amt); // slow, steady roll (no shake)
+  if (b.dutch) b.camera.rotateZ(b.dutch);                      // canted / dutch angle for tension
+  const W_ = .2, WA = b.whipAmt ?? .5;                           // whip-pan transitions (blurred in post)
+  if (b.whipOut && lt > dur - W_) { const k = (lt - (dur - W_)) / W_; b.camera.rotateY(-b.whipOut * k * k * WA); }
+  if (b.whipIn && lt < W_) { const k = 1 - lt / W_; b.camera.rotateY(b.whipIn * k * k * WA); }
 }
 function renderShot(b, t) {
   const lt = t - b.t0;
@@ -459,7 +475,7 @@ export function frame(t) {
   if (FILM.post) FILM.post(octx, t);
   if (FILM.grade !== false) grade(octx);
   // fade in/out
-  const fin = 1 - ss(0, .25, t), fout = ss(FILM.end - .45, FILM.end, t);
+  const fin = FILM.fadeIn === false ? 0 : 1 - ss(0, .25, t), fout = ss(FILM.end - .45, FILM.end, t);
   const f = Math.max(fin * .9, fout); if (f > 0) { octx.fillStyle = `rgba(0,0,0,${f})`; octx.fillRect(0, 0, W, H); }
   drawCaption(octx, t);
 }

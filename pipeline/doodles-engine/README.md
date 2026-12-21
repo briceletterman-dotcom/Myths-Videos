@@ -37,3 +37,53 @@ No people, no characters, no text."
 
 ### Always-moving camera (Bryce, Dec 20)
 engine.js adds a continuous zoom (alternating push-in / pull-out per shot) and a slow rotating roll to every shot on top of its camera keys. Keep it on; set a shot `motion: false` only for a deliberate still frame.
+
+---------------------------------------------------------------------------
+## UPDATE Dec 21: V11 STYLE (the current look for ALL new videos; Bryce approved and posted it)
+
+Reference film: **films/thor11.js** with plates in **plates/thortoon11/** (posted as YouTube TO5QMrsdbmw).
+Copy its structure and helpers for every new film. It replaces thor3.js as the reference.
+
+### Backgrounds: very cartoony 3D with lots of detail and depth (Bryce's top rule)
+- Generate 8–10 plates per video. Include real camera-angle variants of the main room: eye level, LOW angle looking up, HIGH angle looking down, SIDE view, reverse/outward view, plus a close tabletop or object insert.
+- Use the shot's own place description, and ask for foreground, midground and far-background layers, lots of props, and haze in the distance. Then append this STYLE text verbatim:
+  STYLE: very stylized 3D animated cartoon, like a bright family animated movie or a cartoon video game: exaggerated chunky, rounded, bevelled toy-like shapes, slightly wonky playful proportions, smooth simple textures with almost no grain or noise, bold saturated colors, clean toon shading with crisp soft shadows, bold dark outlines around shapes. Clearly a cartoon, not realistic. No people, no characters, no text.
+- Eye-level plates need "plain open floor across the lower third" so characters can stand on it.
+- Post-process every plate with `python3 tools/toon_detail.py in.png plates/NAME/key.jpg`. This adds thin ink outlines and a 2x upscale to 2304x4096, so moving cameras stay sharp.
+
+### Camera (no shake, ever; every move deliberate)
+- Every shot gets its own planned move. Use a mix of:
+  - a dolly into a face and a pull-out reveal
+  - a low angle up at a big character and a high angle down
+  - a side truck and an over-the-shoulder shot
+  - a crane down, a tilt up from the feet to the face
+  - a POV shot (e.g. the giant's eyes looking down)
+  - a reaction cutaway / double-take
+  - a top-down object insert and an arc around the finale
+- Close-ups stay at least about 3.3 units from the face. Bryce said some were too close.
+- P() places the plate from the midpoint of the move. Raise the margin (2.1–2.8) for big moves, then check stills at the first and last frames for black edges.
+- Shot options:
+  - `dutch:` canted angle for scheming or tension
+  - `whipIn/whipOut` + `whipAmt: .3`: whip pans, also blurred in post (see the render steps)
+  - speed ramp = hold for a beat, then a fast move (3 keys)
+  - push-through = the last 0.4 s rushes into a face, then cut
+- PUNCH list: quick snap zoom-ins (fov ×0.88–0.94) on punchline words, timed from data/NAME.words.json.
+- FILM.fadeIn = false. Frame 1 must already show the joke or the most dramatic image.
+
+### Depth and lighting helpers (all in thor11.js)
+- `fgRel(b, c, kind, side, dist, vis, h, blur, o)`: soft out-of-focus foreground props (pillar, marble, icepillar, banner, candles, brazier) framing the picture edge for parallax. Use `o.at` to frame from a later camera time (pull-outs).
+- `motes(b, 'embers'|'dust'|'sparkle'|'frost', box)`: floating particles at many depths.
+- `rackPlate()`: rack focus, where the blurred plate fades to sharp.
+- `shafts(b, c, color, n, dist, op)`: light shafts. `ground(b, tint, flicker)`: soft contact shadows under everyone, plus firelight flicker on the characters.
+- `LOOKS` (one entry per shot, in the same order as `shots`): a screen-space light pool from the scene's light source, plus soft shade on the far side.
+- Characters and side characters must stand ON the floor next to each other, never far behind on stairs or mid-air. No hopping (`dy: 0`). Set `tiltBills` false on high crane shots.
+
+### Sound and render
+- Effects 8.5 dB under the narration (audio.py default is now 8.5).
+- Add whooshes on whip pans and big moves, plus a small sound on reaction cutaways.
+- Render:
+  ```
+  node render.js NAME video ../../out/NAME_raw0.mp4
+  ffmpeg -i NAME_raw0.mp4 -vf "gblur=sigma=24:sigmaV=0.01:steps=3:enable='between(t,A,B)+...'" -c:v libx264 -crf 12 -an NAME_raw.mp4
+  ```
+  where each `between(t,A,B)` is a whip window of ±0.14 s around the cut. Then run `./finish.sh NAME out.mp4`.

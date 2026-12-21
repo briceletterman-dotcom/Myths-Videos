@@ -195,7 +195,8 @@ def set_level(x, path, target_mean=None, target_max=None):
     y = x / (np.abs(x).max() + 1e-9) * .5 * 10 ** (g / 20)
     wav_write(path, y); return y
 MUSIC_UNDER = 18.0   # music bed mean sits 18 dB under narration mean
-SFX_PEAK_UNDER = 6.0 # loudest effect peak at least 6 dB under narration peak (Bryce's rule, Dec 20)
+import os
+SFX_PEAK_UNDER = float(os.environ.get("SFX_UNDER", "8.5")) # effects 8.5 dB under narration (Bryce: 6 dB was still a little loud; v11 style, Dec 21)
 music = set_level(music, f'{outdir}/{name}_music.wav', target_mean=vo_mean - MUSIC_UNDER, target_max=vo_max - 12)
 sfx = set_level(sfx, f'{outdir}/{name}_sfx.wav', target_max=vo_max - SFX_PEAK_UNDER)
 # effects' loudness while they sound must also sit >= 6 dB under the voice's loudness while it speaks
@@ -203,14 +204,14 @@ def active_rms_db(x, thr_db=-50):
     w = int(.05 * SR); n = len(x) // w; fr = x[:n * w].reshape(n, w); r = np.sqrt((fr ** 2).mean(1) + 1e-12); db = 20 * np.log10(r)
     act = db > thr_db; return float(20 * np.log10(np.sqrt((r[act] ** 2).mean()))) if act.any() else -99
 vo_act = active_rms_db(vo); sfx_act = active_rms_db(sfx); mus_act = active_rms_db(music)
-if sfx_act > vo_act - 6:
-    k = 10 ** ((vo_act - 6 - sfx_act) / 20); sfx *= k; wav_write(f'{outdir}/{name}_sfx.wav', sfx); sfx_act = active_rms_db(sfx)
+if sfx_act > vo_act - SFX_PEAK_UNDER:
+    k = 10 ** ((vo_act - SFX_PEAK_UNDER - sfx_act) / 20); sfx *= k; wav_write(f'{outdir}/{name}_sfx.wav', sfx); sfx_act = active_rms_db(sfx)
 levels = dict(vo=voldet(f'{outdir}/{name}_vo.wav'), music=voldet(f'{outdir}/{name}_music.wav'), sfx=voldet(f'{outdir}/{name}_sfx.wav'),
               active_rms=dict(vo=round(vo_act, 1), music=round(mus_act, 1), sfx=round(sfx_act, 1)))
 bed = music + sfx
 wav_write(f'{outdir}/{name}_bed.wav', bed); levels['bed'] = voldet(f'{outdir}/{name}_bed.wav')
 for _ in range(4):  # whole bed (music + effects) mean must sit >= 6 dB under the narration mean
-    over = levels["bed"][0] - (levels["vo"][0] - 6.0)
+    over = levels["bed"][0] - (levels["vo"][0] - SFX_PEAK_UNDER)
     if over <= 0: break
     k = 10 ** (-(over + .3) / 20); sfx *= k; music *= k
     wav_write(f'{outdir}/{name}_sfx.wav', sfx); wav_write(f'{outdir}/{name}_music.wav', music)
