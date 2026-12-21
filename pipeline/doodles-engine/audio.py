@@ -63,6 +63,7 @@ STY = {
     'winter': dict(bpm=96, prog=[[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], scale=[72, 74, 76, 77, 79, 81, 83, 84], drum='frame'),
     'slavic': dict(bpm=90, prog=[[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 56, 59]], scale=[69, 71, 72, 74, 76, 77, 80, 81], drum='frame'),
     'japan': dict(bpm=80, prog=[[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 57, 59]], scale=[69, 71, 72, 76, 77, 81, 83, 84], drum='frame'),
+    'norse': dict(bpm=92, prog=[[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], scale=[62, 64, 65, 67, 69, 70, 72, 74], drum='frame'),
     'arthur': dict(bpm=88, prog=[[55, 59, 62], [53, 57, 60], [48, 52, 55], [55, 59, 62]], scale=[67, 69, 71, 72, 74, 76, 77, 79], drum='frame'),
 }[style]
 beat = 60 / STY['bpm']; bar = beat * 4
@@ -151,10 +152,20 @@ def s_bubble(d=1.2):
     return out
 def s_squeak(d=.3):
     n = int(d * SR); tt = np.arange(n) / SR; ph = np.cumsum(2 * np.pi * (2200 + 900 * np.sin(np.pi * tt / d)) / SR); return np.sin(ph) * np.sin(np.pi * tt / d) * .5
+def s_laugh(d=1.2):
+    out = np.zeros(int(d * SR))
+    for k in range(5):
+        n = int(.13 * SR); tt = np.arange(n) / SR; f0 = 210 + rng.uniform(-30, 60) - k * 8
+        v = (np.sin(2 * np.pi * f0 * tt) + .5 * np.sin(2 * np.pi * 2 * f0 * tt) + .3 * lp(noise(n), 2500)) * np.sin(np.pi * tt / (.13))
+        place(out, v, k * .2, .6)
+    return out
+def s_zap(d=.8):
+    n = int(d * SR); tt = np.arange(n) / SR; x = hp(noise(n), 1500) * np.exp(-tt * 6) * (rng.uniform(0, 1, n) > .6)
+    return x + s_rumble(d) * .4 if False else x * 1.2
 def s_poof(d=1.4):
     n = int(d * SR); tt = np.arange(n) / SR; return lp(noise(n), 1500) * np.exp(-tt * 2.5) * (1 - np.exp(-tt * 30)) * 1.4
 GEN = dict(jingle=s_jingle, chain=s_chain, knock=s_knock, splash=s_splash, bubble=s_bubble, squeak=s_squeak, poof=s_poof, whoosh=s_whoosh, sparkle=s_sparkle, waves=s_waves, choir=s_choir, creak=s_creak, rumble=s_rumble, crack=s_crack, thud=s_thud,
-           ding=s_ding, heart=s_heart, shing=s_shing, yawn=s_yawn, growl=s_growl, squish=s_squish, whomp=s_whomp)
+           ding=s_ding, heart=s_heart, laugh=s_laugh, zap=s_zap, shing=s_shing, yawn=s_yawn, growl=s_growl, squish=s_squish, whomp=s_whomp)
 for c in cues.get('sfx', []):
     t0, kind = c[0], c[1]; g = c[2] if len(c) > 2 else 1.0; d = c[3] if len(c) > 3 else None
     x = GEN[kind](d) if d else GEN[kind]()
@@ -184,22 +195,22 @@ def set_level(x, path, target_mean=None, target_max=None):
     y = x / (np.abs(x).max() + 1e-9) * .5 * 10 ** (g / 20)
     wav_write(path, y); return y
 MUSIC_UNDER = 18.0   # music bed mean sits 18 dB under narration mean
-SFX_PEAK_UNDER = 9.0 # loudest effect peak at least 9 dB under narration peak
+SFX_PEAK_UNDER = 6.0 # loudest effect peak at least 6 dB under narration peak (Bryce's rule, Dec 20)
 music = set_level(music, f'{outdir}/{name}_music.wav', target_mean=vo_mean - MUSIC_UNDER, target_max=vo_max - 12)
 sfx = set_level(sfx, f'{outdir}/{name}_sfx.wav', target_max=vo_max - SFX_PEAK_UNDER)
-# effects' loudness while they sound must also sit >= 9 dB under the voice's loudness while it speaks
+# effects' loudness while they sound must also sit >= 6 dB under the voice's loudness while it speaks
 def active_rms_db(x, thr_db=-50):
     w = int(.05 * SR); n = len(x) // w; fr = x[:n * w].reshape(n, w); r = np.sqrt((fr ** 2).mean(1) + 1e-12); db = 20 * np.log10(r)
     act = db > thr_db; return float(20 * np.log10(np.sqrt((r[act] ** 2).mean()))) if act.any() else -99
 vo_act = active_rms_db(vo); sfx_act = active_rms_db(sfx); mus_act = active_rms_db(music)
-if sfx_act > vo_act - 9:
-    k = 10 ** ((vo_act - 9 - sfx_act) / 20); sfx *= k; wav_write(f'{outdir}/{name}_sfx.wav', sfx); sfx_act = active_rms_db(sfx)
+if sfx_act > vo_act - 6:
+    k = 10 ** ((vo_act - 6 - sfx_act) / 20); sfx *= k; wav_write(f'{outdir}/{name}_sfx.wav', sfx); sfx_act = active_rms_db(sfx)
 levels = dict(vo=voldet(f'{outdir}/{name}_vo.wav'), music=voldet(f'{outdir}/{name}_music.wav'), sfx=voldet(f'{outdir}/{name}_sfx.wav'),
               active_rms=dict(vo=round(vo_act, 1), music=round(mus_act, 1), sfx=round(sfx_act, 1)))
 bed = music + sfx
 wav_write(f'{outdir}/{name}_bed.wav', bed); levels['bed'] = voldet(f'{outdir}/{name}_bed.wav')
-for _ in range(4):  # whole bed (music + effects) mean must sit >= 10.5 dB under the narration mean
-    over = levels['bed'][0] - (levels['vo'][0] - 10.5)
+for _ in range(4):  # whole bed (music + effects) mean must sit >= 6 dB under the narration mean
+    over = levels["bed"][0] - (levels["vo"][0] - 6.0)
     if over <= 0: break
     k = 10 ** (-(over + .3) / 20); sfx *= k; music *= k
     wav_write(f'{outdir}/{name}_sfx.wav', sfx); wav_write(f'{outdir}/{name}_music.wav', music)

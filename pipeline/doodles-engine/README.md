@@ -10,5 +10,5 @@ Per film: `films/NAME.js`, `data/NAME.words.json` (ElevenLabs word timings),
 `node render.js NAME stills shots OUTDIR 0.35` (still checks),
 `node render.js NAME video /home/claude/out/NAME_raw.mp4` (full render),
 `python3 audio.py NAME END greek|egypt|arthur data/NAME.cues.json /home/claude/out/aud`
-(music + SFX measured with volumedetect; music ~18 dB and effects >= 9 dB under narration),
+(music + SFX measured with volumedetect; music ~18 dB and effects >= 6 dB under narration),
 `./finish.sh NAME /abs/out.mp4` (mux + encode under 50 MB).
