@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const [film,mode,arg,arg2,arg3]=process.argv.slice(2);const port=8800+Math.floor(Math.random()*150);
 const types={'.js':'text/javascript','.html':'text/html','.json':'application/json','.woff2':'font/woff2'};
 const srv=http.createServer((q,r)=>{const f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(port);
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:400,height:400}});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:400,height:400}});
 p.on('console',m=>{const t=m.text();if(!/GPU stall|GL Driver/.test(t))console.log('C',t)});p.on('pageerror',e=>console.log('PAGEERR',e.message));
 await p.goto(`http://localhost:${port}/index.html?film=${film}`);await p.waitForFunction('window.ready===true',null,{timeout:120000});
 const END=await p.evaluate('window.END');
