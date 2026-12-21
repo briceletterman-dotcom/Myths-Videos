@@ -353,29 +353,31 @@ export function camera(fov = 50) { return new THREE.PerspectiveCamera(fov, W / H
 
 // ---------- captions ----------
 let CHUNKS = [];
+// Caption style. Default (Dec 20+): one small white word at a time, like the reference channel.
+export const CAPTION = { oneWord: true, size: 66, upper: false, highlight: false, y: .66 };
 export function setWords(words, keywords = []) {
   const kw = new Set(keywords.map(s => s.toLowerCase()));
   CHUNKS = []; let cur = [];
   words.forEach((w, i) => {
     cur.push({ ...w, key: kw.has(w.text.toLowerCase().replace(/[^a-z']/g, '')) });
-    const end = /[.,?!:]$/.test(w.text) || cur.length >= 3 || cur.map(c => c.text).join(' ').length > 15;
+    const end = CAPTION.oneWord || /[.,?!:]$/.test(w.text) || cur.length >= 3 || cur.map(c => c.text).join(' ').length > 15;
     if (end || i === words.length - 1) { CHUNKS.push(cur); cur = []; }
   });
   CHUNKS.forEach((c, i) => { c.t0 = c[0].start - .05; c.t1 = i < CHUNKS.length - 1 ? CHUNKS[i + 1][0].start - .05 : c[c.length - 1].end + .6; });
 }
 function drawCaption(g, t) {
   const c = CHUNKS.find(c => t >= c.t0 && t < c.t1); if (!c) return;
-  const pop = 1 + .14 * (1 - ss(0, .12, t - c.t0));
-  g.save(); g.translate(W / 2, H * .655); g.scale(pop, pop);
-  g.font = '700 86px Fredoka'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  const parts = c.map(w => w.text.toUpperCase()); const sp = 22;
+  const pop = 1 + .08 * (1 - ss(0, .1, t - c.t0));
+  g.save(); g.translate(W / 2, H * CAPTION.y); g.scale(pop, pop);
+  g.font = `700 ${CAPTION.size}px Fredoka`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const parts = c.map(w => CAPTION.upper ? w.text.toUpperCase() : w.text); const sp = 22;
   const ws = parts.map(p => g.measureText(p).width); let tot = ws.reduce((a, b) => a + b, 0) + sp * (parts.length - 1);
   let sc = 1; if (tot > W - 110) { sc = (W - 110) / tot; g.scale(sc, sc); }
   let x = -tot / 2;
   parts.forEach((p, i) => {
     const w = c[i]; const active = t >= w.start - .03 && t < (w.end + .05);
-    g.lineWidth = 20; g.strokeStyle = INK; g.strokeText(p, x, 0);
-    g.fillStyle = (w.key || active) ? '#ffd23f' : '#ffffff'; g.fillText(p, x, 0);
+    g.lineWidth = CAPTION.highlight ? 20 : 14; g.strokeStyle = INK; g.strokeText(p, x, 0);
+    g.fillStyle = CAPTION.highlight && (w.key || active) ? '#ffd23f' : '#ffffff'; g.fillText(p, x, 0);
     x += ws[i] + sp;
   });
   g.restore();
@@ -403,6 +405,13 @@ function blit(scale, blur, alpha = 1) {
   if (blur > 0) { for (let j = 1; j <= 4; j++) { octx.globalAlpha = alpha * .28; d(scale * (1 + blur * j * .035)); } }
   octx.restore();
 }
+// cinematic grade: warm lift + soft vignette (reference look)
+let VIG = null;
+function grade(g) {
+  if (!VIG) { VIG = canvas(W, H); const v = VIG.getContext('2d'); const gr = v.createRadialGradient(W / 2, H * .46, H * .22, W / 2, H * .5, H * .72); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(10,6,20,.55)'); v.fillStyle = gr; v.fillRect(0, 0, W, H); }
+  g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,190,120,.22)'; g.fillRect(0, 0, W, H); g.restore();
+  g.drawImage(VIG, 0, 0);
+}
 const TOUT = .16, TIN = .24;
 export function frame(t) {
   let i = built.findIndex(b => t >= b.t0 && t < b.t1); if (i < 0) i = t < built[0].t0 ? 0 : built.length - 1;
@@ -416,6 +425,7 @@ export function frame(t) {
   if (scale < 1) blit(1.25 + (1 - scale), blur * 1.5, 1); // fill borders on zoom-out
   blit(scale, blur);
   if (FILM.post) FILM.post(octx, t);
+  if (FILM.grade !== false) grade(octx);
   // fade in/out
   const fin = 1 - ss(0, .25, t), fout = ss(FILM.end - .45, FILM.end, t);
   const f = Math.max(fin * .9, fout); if (f > 0) { octx.fillStyle = `rgba(0,0,0,${f})`; octx.fillRect(0, 0, W, H); }
