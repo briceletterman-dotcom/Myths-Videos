@@ -24,3 +24,13 @@ Every shot sits on a painted 9:16 background plate instead of a toon 3D set.
 - Download, convert to 1080x1920 jpg into `plates/NAME/`, then load with `loadPlates()` and place with `plate()`
   (see `films/thor2.js`, the reference film for this look: `P()` per shot and `finish(b, tint)` to tint characters to the plate's light).
 - Captions: one small white word at a time (engine default). Cinematic grade + vignette is applied by the engine.
+
+### UPDATE Dec 20 (Bryce): backgrounds must be CARTOON 3D, not realistic/painterly
+Bryce rejected the realistic painted plates (characters looked pasted on). Use the cel-shaded cartoon-3D style that
+matches the reference channel; reference film is now `films/thor3.js` with plates in `plates/thortoon/`.
+STYLE text to put in every plate prompt (verbatim):
+"STYLE: cel-shaded stylized 3D cartoon render like a colorful cartoon video game or animated TV series. Clean, simple,
+chunky shapes; smooth flat colors with soft gradient shading; thin dark outlines on the edges of objects; bright
+saturated colors; very little texture noise; toy-like proportions; soft <warm/sunny/moonlit> lighting. NOT
+photorealistic, NOT painterly, NOT highly detailed. Camera at eye level, plain open floor across the lower third.
+No people, no characters, no text."
