@@ -1,0 +1,722 @@
+[
+  {
+    "text": "The",
+    "type": "word",
+    "start": 0,
+    "end": 0.16
+  },
+  {
+    "text": "sun",
+    "type": "word",
+    "start": 0.24,
+    "end": 0.48
+  },
+  {
+    "text": "goddess",
+    "type": "word",
+    "start": 0.56,
+    "end": 0.96
+  },
+  {
+    "text": "once",
+    "type": "word",
+    "start": 1.04,
+    "end": 1.28
+  },
+  {
+    "text": "hid",
+    "type": "word",
+    "start": 1.36,
+    "end": 1.6
+  },
+  {
+    "text": "in",
+    "type": "word",
+    "start": 1.68,
+    "end": 1.76
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 1.8,
+    "end": 1.84
+  },
+  {
+    "text": "cave...",
+    "type": "word",
+    "start": 1.92,
+    "end": 2.8
+  },
+  {
+    "text": "and",
+    "type": "word",
+    "start": 2.88,
+    "end": 2.96
+  },
+  {
+    "text": "the",
+    "type": "word",
+    "start": 3,
+    "end": 3.04
+  },
+  {
+    "text": "gods",
+    "type": "word",
+    "start": 3.12,
+    "end": 3.52
+  },
+  {
+    "text": "tricked",
+    "type": "word",
+    "start": 3.6,
+    "end": 3.84
+  },
+  {
+    "text": "her",
+    "type": "word",
+    "start": 3.92,
+    "end": 4.08
+  },
+  {
+    "text": "out",
+    "type": "word",
+    "start": 4.2,
+    "end": 4.32
+  },
+  {
+    "text": "with",
+    "type": "word",
+    "start": 4.4,
+    "end": 4.48
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 4.52,
+    "end": 4.56
+  },
+  {
+    "text": "mirror.",
+    "type": "word",
+    "start": 4.64,
+    "end": 5.04
+  },
+  {
+    "text": "Her",
+    "type": "word",
+    "start": 5.6,
+    "end": 5.76
+  },
+  {
+    "text": "brother,",
+    "type": "word",
+    "start": 5.84,
+    "end": 6.4
+  },
+  {
+    "text": "the",
+    "type": "word",
+    "start": 6.44,
+    "end": 6.48
+  },
+  {
+    "text": "storm",
+    "type": "word",
+    "start": 6.56,
+    "end": 6.96
+  },
+  {
+    "text": "god,",
+    "type": "word",
+    "start": 7.08,
+    "end": 7.44
+  },
+  {
+    "text": "wrecked",
+    "type": "word",
+    "start": 7.52,
+    "end": 7.84
+  },
+  {
+    "text": "her",
+    "type": "word",
+    "start": 7.92,
+    "end": 8
+  },
+  {
+    "text": "rice",
+    "type": "word",
+    "start": 8.08,
+    "end": 8.32
+  },
+  {
+    "text": "fields...",
+    "type": "word",
+    "start": 8.4,
+    "end": 9.12
+  },
+  {
+    "text": "and",
+    "type": "word",
+    "start": 9.2,
+    "end": 9.28
+  },
+  {
+    "text": "threw",
+    "type": "word",
+    "start": 9.36,
+    "end": 9.52
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 9.6,
+    "end": 9.68
+  },
+  {
+    "text": "horse",
+    "type": "word",
+    "start": 9.76,
+    "end": 10.08
+  },
+  {
+    "text": "through",
+    "type": "word",
+    "start": 10.16,
+    "end": 10.24
+  },
+  {
+    "text": "her",
+    "type": "word",
+    "start": 10.32,
+    "end": 10.48
+  },
+  {
+    "text": "roof.",
+    "type": "word",
+    "start": 10.68,
+    "end": 10.96
+  },
+  {
+    "text": "So",
+    "type": "word",
+    "start": 11.52,
+    "end": 11.76
+  },
+  {
+    "text": "Amaterasu",
+    "type": "word",
+    "start": 11.92,
+    "end": 12.72
+  },
+  {
+    "text": "sealed",
+    "type": "word",
+    "start": 12.88,
+    "end": 13.2
+  },
+  {
+    "text": "herself",
+    "type": "word",
+    "start": 13.24,
+    "end": 13.68
+  },
+  {
+    "text": "in",
+    "type": "word",
+    "start": 13.76,
+    "end": 13.8
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 13.84,
+    "end": 13.92
+  },
+  {
+    "text": "cave.",
+    "type": "word",
+    "start": 14,
+    "end": 14.48
+  },
+  {
+    "text": "The",
+    "type": "word",
+    "start": 15.04,
+    "end": 15.12
+  },
+  {
+    "text": "world",
+    "type": "word",
+    "start": 15.2,
+    "end": 15.6
+  },
+  {
+    "text": "went",
+    "type": "word",
+    "start": 15.68,
+    "end": 15.84
+  },
+  {
+    "text": "dark.",
+    "type": "word",
+    "start": 16,
+    "end": 16.68
+  },
+  {
+    "text": "Eight",
+    "type": "word",
+    "start": 16.96,
+    "end": 17.2
+  },
+  {
+    "text": "million",
+    "type": "word",
+    "start": 17.36,
+    "end": 17.76
+  },
+  {
+    "text": "gods",
+    "type": "word",
+    "start": 17.84,
+    "end": 18.16
+  },
+  {
+    "text": "panicked...",
+    "type": "word",
+    "start": 18.32,
+    "end": 19.2
+  },
+  {
+    "text": "then",
+    "type": "word",
+    "start": 19.28,
+    "end": 19.52
+  },
+  {
+    "text": "threw",
+    "type": "word",
+    "start": 19.6,
+    "end": 19.76
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 19.84,
+    "end": 19.92
+  },
+  {
+    "text": "party.",
+    "type": "word",
+    "start": 20.16,
+    "end": 20.48
+  },
+  {
+    "text": "They",
+    "type": "word",
+    "start": 20.96,
+    "end": 21.12
+  },
+  {
+    "text": "hung",
+    "type": "word",
+    "start": 21.2,
+    "end": 21.28
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 21.36,
+    "end": 21.44
+  },
+  {
+    "text": "mirror",
+    "type": "word",
+    "start": 21.52,
+    "end": 21.84
+  },
+  {
+    "text": "on",
+    "type": "word",
+    "start": 21.88,
+    "end": 21.92
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 22,
+    "end": 22.08
+  },
+  {
+    "text": "tree.",
+    "type": "word",
+    "start": 22.16,
+    "end": 22.56
+  },
+  {
+    "text": "And",
+    "type": "word",
+    "start": 22.96,
+    "end": 23.04
+  },
+  {
+    "text": "the",
+    "type": "word",
+    "start": 23.12,
+    "end": 23.2
+  },
+  {
+    "text": "goddess",
+    "type": "word",
+    "start": 23.28,
+    "end": 23.6
+  },
+  {
+    "text": "Uzume",
+    "type": "word",
+    "start": 23.68,
+    "end": 24.32
+  },
+  {
+    "text": "danced",
+    "type": "word",
+    "start": 24.4,
+    "end": 24.8
+  },
+  {
+    "text": "on",
+    "type": "word",
+    "start": 24.84,
+    "end": 24.88
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 24.96,
+    "end": 25.04
+  },
+  {
+    "text": "tub",
+    "type": "word",
+    "start": 25.08,
+    "end": 25.36
+  },
+  {
+    "text": "until",
+    "type": "word",
+    "start": 25.52,
+    "end": 25.76
+  },
+  {
+    "text": "the",
+    "type": "word",
+    "start": 25.84,
+    "end": 25.92
+  },
+  {
+    "text": "gods",
+    "type": "word",
+    "start": 26,
+    "end": 26.4
+  },
+  {
+    "text": "roared",
+    "type": "word",
+    "start": 26.48,
+    "end": 26.8
+  },
+  {
+    "text": "with",
+    "type": "word",
+    "start": 26.88,
+    "end": 26.96
+  },
+  {
+    "text": "laughter.",
+    "type": "word",
+    "start": 27.04,
+    "end": 27.6
+  },
+  {
+    "text": "Amaterasu",
+    "type": "word",
+    "start": 28.16,
+    "end": 28.96
+  },
+  {
+    "text": "got",
+    "type": "word",
+    "start": 29.04,
+    "end": 29.2
+  },
+  {
+    "text": "curious.",
+    "type": "word",
+    "start": 29.28,
+    "end": 30.16
+  },
+  {
+    "text": "\"We",
+    "type": "word",
+    "start": 30.4,
+    "end": 30.64
+  },
+  {
+    "text": "found",
+    "type": "word",
+    "start": 30.72,
+    "end": 30.88
+  },
+  {
+    "text": "a",
+    "type": "word",
+    "start": 30.96,
+    "end": 31.04
+  },
+  {
+    "text": "goddess",
+    "type": "word",
+    "start": 31.12,
+    "end": 31.44
+  },
+  {
+    "text": "brighter",
+    "type": "word",
+    "start": 31.52,
+    "end": 31.92
+  },
+  {
+    "text": "than",
+    "type": "word",
+    "start": 32,
+    "end": 32.08
+  },
+  {
+    "text": "you.\"",
+    "type": "word",
+    "start": 32.16,
+    "end": 32.96
+  },
+  {
+    "text": "She",
+    "type": "word",
+    "start": 33.04,
+    "end": 33.2
+  },
+  {
+    "text": "peeked",
+    "type": "word",
+    "start": 33.28,
+    "end": 33.52
+  },
+  {
+    "text": "out...",
+    "type": "word",
+    "start": 33.6,
+    "end": 34.16
+  },
+  {
+    "text": "and",
+    "type": "word",
+    "start": 34.24,
+    "end": 34.32
+  },
+  {
+    "text": "saw",
+    "type": "word",
+    "start": 34.48,
+    "end": 34.64
+  },
+  {
+    "text": "her",
+    "type": "word",
+    "start": 34.72,
+    "end": 34.88
+  },
+  {
+    "text": "own",
+    "type": "word",
+    "start": 34.96,
+    "end": 35.12
+  },
+  {
+    "text": "reflection.",
+    "type": "word",
+    "start": 35.44,
+    "end": 35.84
+  },
+  {
+    "text": "A",
+    "type": "word",
+    "start": 36.4,
+    "end": 36.56
+  },
+  {
+    "text": "strong",
+    "type": "word",
+    "start": 36.76,
+    "end": 36.96
+  },
+  {
+    "text": "god",
+    "type": "word",
+    "start": 37.04,
+    "end": 37.28
+  },
+  {
+    "text": "pulled",
+    "type": "word",
+    "start": 37.44,
+    "end": 37.68
+  },
+  {
+    "text": "her",
+    "type": "word",
+    "start": 37.76,
+    "end": 37.84
+  },
+  {
+    "text": "out,",
+    "type": "word",
+    "start": 37.96,
+    "end": 38.32
+  },
+  {
+    "text": "and",
+    "type": "word",
+    "start": 38.36,
+    "end": 38.4
+  },
+  {
+    "text": "the",
+    "type": "word",
+    "start": 38.48,
+    "end": 38.56
+  },
+  {
+    "text": "sun",
+    "type": "word",
+    "start": 38.64,
+    "end": 38.96
+  },
+  {
+    "text": "came",
+    "type": "word",
+    "start": 39.08,
+    "end": 39.2
+  },
+  {
+    "text": "back.",
+    "type": "word",
+    "start": 39.28,
+    "end": 39.88
+  },
+  {
+    "text": "That",
+    "type": "word",
+    "start": 40.16,
+    "end": 40.4
+  },
+  {
+    "text": "mirror?",
+    "type": "word",
+    "start": 40.48,
+    "end": 41.2
+  },
+  {
+    "text": "It's",
+    "type": "word",
+    "start": 41.28,
+    "end": 41.44
+  },
+  {
+    "text": "said",
+    "type": "word",
+    "start": 41.56,
+    "end": 41.68
+  },
+  {
+    "text": "to",
+    "type": "word",
+    "start": 41.72,
+    "end": 41.76
+  },
+  {
+    "text": "be",
+    "type": "word",
+    "start": 41.84,
+    "end": 41.92
+  },
+  {
+    "text": "in",
+    "type": "word",
+    "start": 42,
+    "end": 42.16
+  },
+  {
+    "text": "Ise",
+    "type": "word",
+    "start": 42.24,
+    "end": 42.48
+  },
+  {
+    "text": "Shrine",
+    "type": "word",
+    "start": 42.56,
+    "end": 42.96
+  },
+  {
+    "text": "today...",
+    "type": "word",
+    "start": 43.2,
+    "end": 43.84
+  },
+  {
+    "text": "and",
+    "type": "word",
+    "start": 43.92,
+    "end": 44.08
+  },
+  {
+    "text": "no",
+    "type": "word",
+    "start": 44.16,
+    "end": 44.32
+  },
+  {
+    "text": "one",
+    "type": "word",
+    "start": 44.4,
+    "end": 44.48
+  },
+  {
+    "text": "is",
+    "type": "word",
+    "start": 44.52,
+    "end": 44.56
+  },
+  {
+    "text": "allowed",
+    "type": "word",
+    "start": 44.64,
+    "end": 44.96
+  },
+  {
+    "text": "to",
+    "type": "word",
+    "start": 45.04,
+    "end": 45.12
+  },
+  {
+    "text": "see",
+    "type": "word",
+    "start": 45.2,
+    "end": 45.28
+  },
+  {
+    "text": "it.",
+    "type": "word",
+    "start": 45.4,
+    "end": 45.76
+  }
+]

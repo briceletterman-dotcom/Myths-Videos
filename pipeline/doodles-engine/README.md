@@ -87,3 +87,8 @@ Copy its structure and helpers for every new film. It replaces thor3.js as the r
   ffmpeg -i NAME_raw0.mp4 -vf "gblur=sigma=24:sigmaV=0.01:steps=3:enable='between(t,A,B)+...'" -c:v libx264 -crf 12 -an NAME_raw.mp4
   ```
   where each `between(t,A,B)` is a whip window of ±0.14 s around the cut. Then run `./finish.sh NAME out.mp4`.
+
+### Dec 22 additions
+- `films/kit11.js`: the thor11 helpers (P, fgRel, motes, shafts, ground, rackPlate, LOOKS post, PUNCH) as a shared module, plus `onPlate()` to pin a prop onto a spot in the plate, and extra foreground kinds (rock, amphora). New films import it instead of copying the helpers (see films/cyclops.js, films/amaterasu.js). Avoid the blurred `lantern`/`leaves` foregrounds: they read as blobs.
+- `tools/tighten_vo.py NAME [keep] [keep_dramatic] [tempo]`: George pauses ~0.5 s between sentences; this trims the silences found in the audio (word end times stretch into pauses, so it uses the audio) and re-times data/NAME.words.json. Use it when a voiceover runs over 40 s.
+- Chromium for render.js: CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
