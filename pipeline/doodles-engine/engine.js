@@ -409,11 +409,22 @@ export const FILM = { shots: [], end: 30, trans: [] };
 let built = [];
 export function buildFilm(shots, end) {
   FILM.shots = shots; FILM.end = end;
-  built = shots.map((s, i) => { srand(1000 + i * 77); const b = s.build(); b.t0 = s.t0; b.t1 = s.t1; b.zoom = s.zoom || (i % 2 ? 'out' : 'in'); return b; });
+  built = shots.map((s, i) => { srand(1000 + i * 77); const b = s.build(); b.t0 = s.t0; b.t1 = s.t1; b.idx = i; if (s.motion === false) b.motion = false; b.zoom = s.zoom || (i % 2 ? 'out' : 'in'); return b; });
+}
+// Always-moving camera (Bryce, Dec 20): every shot keeps zooming (alternating push-in / pull-out)
+// and slowly rotating, on top of the shot's own camera keys. FILM.motion = false turns it off.
+const _fwd = new THREE.Vector3();
+function motion(b, lt) {
+  if (FILM.motion === false || b.motion === false) return;
+  const dur = Math.max(.5, b.t1 - b.t0), u = clamp(lt / dur), k = b.idx % 2 ? -1 : 1, amt = FILM.motionAmt ?? 1;
+  b.camera.getWorldDirection(_fwd);
+  b.camera.position.addScaledVector(_fwd, k * (ease(u) - .5) * 1.6 * amt);            // zoom in or out across the shot
+  b.camera.rotateZ((Math.sin(lt * 1.1 + b.idx * 1.7) * .035 + k * (u - .5) * .07) * amt); // slow roll that keeps turning
 }
 function renderShot(b, t) {
   const lt = t - b.t0;
   b.update(lt, t);
+  motion(b, lt);
   b.scene.traverse(o => { if (o.userData.update) o.userData.update(t); });
   b.heroes && b.heroes.forEach(h => h.frame(lt, b.camera));
   b.bills && b.bills.forEach(h => h.look(b.camera));

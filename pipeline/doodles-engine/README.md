@@ -34,3 +34,6 @@ chunky shapes; smooth flat colors with soft gradient shading; thin dark outlines
 saturated colors; very little texture noise; toy-like proportions; soft <warm/sunny/moonlit> lighting. NOT
 photorealistic, NOT painterly, NOT highly detailed. Camera at eye level, plain open floor across the lower third.
 No people, no characters, no text."
+
+### Always-moving camera (Bryce, Dec 20)
+engine.js adds a continuous zoom (alternating push-in / pull-out per shot) and a slow rotating roll to every shot on top of its camera keys. Keep it on; set a shot `motion: false` only for a deliberate still frame.
