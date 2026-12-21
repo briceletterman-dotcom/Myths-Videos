@@ -338,6 +338,27 @@ export class Hero extends Bill {
   frame(t, cam) { this.redraw(t, this.st); this.look(cam); this.shadow.position.set(this.mesh.position.x, this.mesh.position.y + .02, this.mesh.position.z); this.shadow.scale.setScalar(this.mesh.scale.x); this.shadow.visible = this.mesh.visible && this.st.shadow !== false; }
 }
 
+
+// ---------- painted background plates (Dec 20+) ----------
+// Painted 9:16 images used as the set: a big plane far behind the characters, facing the camera.
+export async function loadPlates(map) {
+  const L = new THREE.TextureLoader(); const out = {};
+  await Promise.all(Object.entries(map).map(([k, url]) => new Promise((res, rej) => L.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; out[k] = t; res(); }, undefined, rej))));
+  return out;
+}
+// tex: plate texture. cam: [px,py,pz] start camera position, tgt: [tx,ty,tz] look target. d: distance behind target. margin: extra size for camera moves.
+export function plate(scene, tex, cam, tgt, o = {}) {
+  const d = o.d ?? 26, margin = o.margin ?? 1.35, fov = o.fov ?? 50;
+  const P = new THREE.Vector3(...cam), T = new THREE.Vector3(...tgt);
+  const dir = T.clone().sub(P).normalize(); const dist = P.distanceTo(T) + d;
+  const hgt = 2 * dist * Math.tan(fov / 2 * Math.PI / 180) * margin, wid = hgt * (tex.image.width / tex.image.height);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), new THREE.MeshBasicMaterial({ map: tex, fog: false, depthWrite: false }));
+  m.position.copy(P.clone().add(dir.multiplyScalar(dist))); m.position.y += (o.dy || 0); m.position.x += (o.dx || 0); m.lookAt(P); m.renderOrder = -10;
+  scene.add(m); scene.background = new THREE.Color('#000'); return m;
+}
+// tint all character/prop billboards in a shot so they sit in the plate's light
+export function tintBills(list, color) { list.forEach(b => { if (b.mat) b.mat.color = new THREE.Color(color); }); }
+
 // ---------- camera keys ----------
 export function kf(keys) { // keys: [[t,[px,py,pz],[tx,ty,tz]],...]
   return (cam, t) => {

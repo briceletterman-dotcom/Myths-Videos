@@ -12,3 +12,15 @@ Per film: `films/NAME.js`, `data/NAME.words.json` (ElevenLabs word timings),
 `python3 audio.py NAME END greek|egypt|arthur data/NAME.cues.json /home/claude/out/aud`
 (music + SFX measured with volumedetect; music ~18 dB and effects >= 6 dB under narration),
 `./finish.sh NAME /abs/out.mp4` (mux + encode under 50 MB).
+
+## Painted backgrounds (Dec 20, Bryce's chosen look; matches the reference channel)
+Every shot sits on a painted 9:16 background plate instead of a toon 3D set.
+- Generate 5–7 plates per video with ElevenLabs `creative_generate_image`, model `gpt-image-2.5-sunburst`,
+  model_parameters `{"aspect_ratio":"9:16","resolution":"2K"}`, all on one flow. Reuse each plate for several shots
+  (different camera framings). Prompt pattern: "Background plate for a vertical animated short. <place, era, props,
+  time of day>. Stylized 3D animated-film look like a modern animated movie: rich painterly detail, soft global
+  illumination, cinematic lighting, slight depth of field. Eye-level camera, open floor in the lower third where
+  characters will stand. No people, no characters, no text."  Add a close-up "object" plate (tabletop etc.) for insert shots.
+- Download, convert to 1080x1920 jpg into `plates/NAME/`, then load with `loadPlates()` and place with `plate()`
+  (see `films/thor2.js`, the reference film for this look: `P()` per shot and `finish(b, tint)` to tint characters to the plate's light).
+- Captions: one small white word at a time (engine default). Cinematic grade + vignette is applied by the engine.
