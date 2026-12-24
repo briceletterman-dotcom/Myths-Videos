@@ -15,7 +15,7 @@ runs = []; st = None
 for i, v in enumerate(list(quiet) + [False]):
     if v and st is None: st = i
     if not v and st is not None:
-        if i - st >= 28 and st > 0: runs.append((st / 100, i / 100))
+        if i - st >= int(os.environ.get("MINRUN", 28)) and st > 0: runs.append((st / 100, i / 100))
         st = None
 dram = [w['end'] for w in ws if w['text'].endswith(('...', '?', '?"'))]
 cuts = []

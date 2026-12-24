@@ -475,7 +475,7 @@ export function frame(t) {
   if (FILM.post) FILM.post(octx, t);
   if (FILM.grade !== false) grade(octx);
   // fade in/out
-  const fin = FILM.fadeIn === false ? 0 : 1 - ss(0, .25, t), fout = ss(FILM.end - .45, FILM.end, t);
+  const fin = FILM.fadeIn === false ? 0 : 1 - ss(0, .25, t), fout = FILM.fadeOut === false ? 0 : ss(FILM.end - .45, FILM.end, t);
   const f = Math.max(fin * .9, fout); if (f > 0) { octx.fillStyle = `rgba(0,0,0,${f})`; octx.fillRect(0, 0, W, H); }
   drawCaption(octx, t);
 }
