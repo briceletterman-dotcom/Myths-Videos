@@ -285,7 +285,8 @@ function drawFace(g, hx, hy, st, t) {
   const ex = st.expr || 'smug';
   const ey = hy + 10, sep = 46, er = 37;
   let lid = { smug: .48, happy: .3, shock: 0, worried: .12, determined: .4, dreamy: .55, sad: .35, squeeze: 1 }[ex] ?? .45;
-  const bp = (t + (st.blinkOff || 0)) % 3.3; if (bp < .13 && ex !== 'squeeze') lid = 1;
+  const bp = (t + 1.9 + (st.blinkOff || 0)) % 3.3; // +1.9: never blink on the first frames of a shot (frame 1 needs readable eyes)
+  if (bp < .13 && ex !== 'squeeze') lid = 1;
   const lx = clamp(st.look || 0, -1, 1) * 9, ly = (st.lookY || 0) * 8;
   g.lineCap = 'round'; g.lineJoin = 'round';
   [-1, 1].forEach(s => {
