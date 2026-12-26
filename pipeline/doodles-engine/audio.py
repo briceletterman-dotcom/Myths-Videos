@@ -64,6 +64,7 @@ STY = {
     'slavic': dict(bpm=90, prog=[[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 56, 59]], scale=[69, 71, 72, 74, 76, 77, 80, 81], drum='frame'),
     'japan': dict(bpm=80, prog=[[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 57, 59]], scale=[69, 71, 72, 76, 77, 81, 83, 84], drum='frame'),
     'norse': dict(bpm=92, prog=[[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], scale=[62, 64, 65, 67, 69, 70, 72, 74], drum='frame'),
+    'ashanti': dict(bpm=104, prog=[[55, 59, 62], [60, 64, 67], [57, 60, 64], [55, 59, 62]], scale=[67, 69, 71, 74, 76, 79, 81, 83], drum='darbuka'),
     'arthur': dict(bpm=88, prog=[[55, 59, 62], [53, 57, 60], [48, 52, 55], [55, 59, 62]], scale=[67, 69, 71, 72, 74, 76, 77, 79], drum='frame'),
 }[style]
 beat = 60 / STY['bpm']; bar = beat * 4
@@ -75,7 +76,7 @@ for b in range(nb):
     place(music, tone(midi(ch[0] - 12), bar + .3, harm=(1, .5, .2), a=.05, r=.5), t0, .12)
     for k in range(8):  # arpeggio plucks
         m = ch[[0, 1, 2, 1, 0, 2, 1, 2][k]] + 12
-        if style in ('egypt', 'japan') and k % 2: m = STY['scale'][(b + k) % len(STY['scale'])]
+        if style in ('egypt', 'japan', 'ashanti') and k % 2: m = STY['scale'][(b + k) % len(STY['scale'])]
         place(music, pluck(midi(m), .9, .6), t0 + k * beat / 2, .22 if k % 2 == 0 else .15)
     for k in range(4):  # drum
         n = int(.25 * SR); tt = np.arange(n) / SR
