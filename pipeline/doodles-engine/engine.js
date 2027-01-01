@@ -234,11 +234,16 @@ export function drawHero(g, st, cos, t) {
   const bob = (st.bob ?? 1) * (Math.sin(t * 2.2) * 4 + (walk ? Math.abs(Math.sin(ph)) * -10 : 0)) + (st.dy || 0);
   g.save(); g.translate(0, bob);
   const lean = st.lean || 0; g.translate(cx, G.footY); g.rotate(lean); g.translate(-cx, -G.footY);
+  // kneeling (st.kneel 0..1): body sinks, legs fold to knees on the ground
+  const kn = st.kneel === true ? 1 : (st.kneel || 0), KS = 150 * kn;
   // back
-  cos.back && cos.back(g, cx, t, st);
+  if (KS) { g.save(); g.translate(0, KS); } cos.back && cos.back(g, cx, t, st); if (KS) g.restore();
   // legs
   const sw = walk ? Math.sin(ph) * 38 : 0;
-  [-1, 1].forEach((s, i) => {
+  if (KS) [-1, 1].forEach(s => { const kx = cx + s * 74, ky = G.footY - 16; noodle(g, cx + s * 34, G.hipY + KS, kx, ky, s * 6, cos.leg || SKIN, 13, cos.pant, 1, 26 + 10 * kn);
+    g.fillStyle = cos.pant || cos.leg || SKIN; g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.ellipse(kx, ky, 30, 22, 0, 0, 7); g.fill(); g.stroke(); });
+  if (KS) g.translate(0, KS);
+  if (!KS) [-1, 1].forEach((s, i) => {
     const fx = cx + s * 40 + (i ? sw : -sw), fy = G.footY - (walk ? Math.max(0, Math.sin(ph + i * Math.PI)) * 18 : 0);
     noodle(g, cx + s * 34, G.hipY, fx, fy - 12, s * 6, cos.leg || SKIN, 13, cos.pant, cos.pantFrac || .5, 26);
     if (cos.shoe) { g.fillStyle = INK; g.beginPath(); g.ellipse(fx + s * 8, fy - 6, 25, 15, 0, 0, 7); g.fill(); g.fillStyle = cos.shoe; g.beginPath(); g.ellipse(fx + s * 8, fy - 8, 19, 10, 0, 0, 7); g.fill(); }
